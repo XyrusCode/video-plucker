@@ -4,6 +4,29 @@ All notable changes to Video Plucker (Desktop) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.1.0] - <PII type="DATE" id="107"/>
+
+### Added
+- Native crash reporting via the Sentry Rust SDK. The DSN is compiled in from the
+  repository's `SENTRY_DSN` secret (or supplied at runtime with `VP_SENTRY_DSN`); panics
+  and explicit errors are captured, with release and environment tags. No cookies or
+  video URLs are attached.
+
+### Fixed
+- A Saved-site filter that became invalid after cookies expired could index past the end
+  of the connected-site list and crash the UI thread. The index is now bounds-checked and
+  clamped when the list changes.
+- Per-site Saved fetch failures are shown again instead of silently looking like an empty
+  screen — this is what made a failed Twitter/X refresh look like a crash.
+- The Linux desktop entry now declares `StartupWMClass=yt-plucker` so dock pins group with
+  the running window. CI asserts the `.deb` contains a valid entry ID, the app icons and
+  the cache-refresh `postinst`, preventing a repeat of the v5/v6.0 launcher regression.
+
+### Note
+- The `xkbcommon … en_NG` Compose message is a benign locale warning from winit (it only
+  affects dead-key input), and the Mesa Bay Trail Vulkan warning comes from the Intel
+  driver; neither is a crash. Rune's default adapter selection is unchanged in this release.
+
 ## [6.0.2] - 2026-11-24
 
 ### Fixed
