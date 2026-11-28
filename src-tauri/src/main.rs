@@ -18,14 +18,14 @@ fn init_sentry() -> Option<sentry::ClientInitGuard> {
         return None;
     }
     let dsn = dsn.parse().ok()?;
-    Some(sentry::init(sentry::ClientOptions {
-        dsn: Some(dsn),
-        release: Some(env!("CARGO_PKG_VERSION").into()),
-        environment: Some(
-            (if cfg!(debug_assertions) { "debug" } else { "release" }).into(),
-        ),
+    // ClientOptions is non-exhaustive: build it through the builder, never a struct literal.
+    let options = sentry::ClientOptions::new()
+        .dsn(dsn)
+        .release(env!("CARGO_PKG_VERSION").to_owned())
+        .environment(
+            (if cfg!(debug_assertions) { "debug" } else { "release" }).to_owned(),
+        )
         // Cookies and video URLs are user data; the native SDK must not attach them.
-        send_default_pii: false,
-        ..Default::default()
-    }))
+        .send_default_pii(false);
+    Some(sentry::init(options))
 }
