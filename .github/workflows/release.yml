@@ -16,6 +16,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Release builds start from the shared cargo cache; incremental state only bloats it.
+  CARGO_INCREMENTAL: "0"
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -110,6 +114,19 @@ jobs:
 
       - name: Build
         run: cargo build --release
+
+      # opencode-rune smokes its packaged app, not just its source: a binary that links but
+      # cannot find sidecars, fonts or its data dir is a release-breaking UI failure.
+      - name: Smoke test the packaged binary (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          smoke=$(mktemp -d)
+          HOME="$smoke" target/release/yt-plucker \
+            --snap "$smoke/saved.png" --tree "$smoke/saved.json" --scene saved
+          test -s "$smoke/saved.png"
+          test -s "$smoke/saved.json"
+          echo "Packaged binary rendered the Saved scene headlessly."
 
       - name: Stage payload
         shell: bash

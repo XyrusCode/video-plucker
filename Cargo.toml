@@ -15,3 +15,35 @@ parley_engine = { git = "https://github.com/anomalyco/rune", rev = "67e1dc2b8674
 accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "67e1dc2b8674e97327dadec2b2f2caa9b9f7115d" }
 accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "67e1dc2b8674e97327dadec2b2f2caa9b9f7115d" }
 accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "67e1dc2b8674e97327dadec2b2f2caa9b9f7115d" }
+
+# Build profiles (following anomalyco/opencode-rune's fast-build guidance): keep day-to-day
+# builds cheap without changing what ships. External crates compile once at opt-level 1
+# instead of 0, while the frame-hot Rune/text crates stay at full optimisation.
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.dev.package.rune]
+opt-level = 3
+[profile.dev.package.image]
+opt-level = 3
+
+# Fast edit-compile-run loop: no debug info, maximum parallel codegen.
+[profile.dev-fast]
+inherits = "dev"
+debug = 0
+codegen-units = 64
+
+# Optimised but quick: minutes instead of a fat-LTO link. Used for branch builds and
+# perf checks; release.yml still ships the full `release` profile.
+[profile.release-quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = false
+
+# Near-release speed with symbols for profiling.
+[profile.perf]
+inherits = "release-quick"
+incremental = false
+debug = 1

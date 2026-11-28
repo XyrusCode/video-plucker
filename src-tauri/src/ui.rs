@@ -1774,6 +1774,13 @@ pub fn spec() -> AppSpec<AppState> {
             ("queue", |s| { seen_terms(s); s.screen = Screen::Queue; }),
             ("history", |s| { seen_terms(s); s.screen = Screen::History; refresh_history(s); }),
             ("saved", |s| { seen_terms(s); s.screen = Screen::Saved; }),
+            // Regression guard for the saved-site failure message: it used to be dropped
+            // and a failed X refresh looked like an empty screen.
+            ("saved-failure", |s| {
+                seen_terms(s);
+                s.screen = Screen::Saved;
+                s.toast("Twitter: Could not load saved videos".into());
+            }),
             ("search", |s| { seen_terms(s); s.screen = Screen::Search; }),
             ("settings", |s| { seen_terms(s); s.screen = Screen::Settings; }),
             ("terms", |s| s.terms_open = true),

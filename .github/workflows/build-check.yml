@@ -8,6 +8,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Incremental state only makes CI builds slower and their cache larger. Following the
+# opencode-rune build guidance: every CI build starts from the shared cache, not from a
+# previous build of its own.
+env:
+  CARGO_INCREMENTAL: "0"
+
 jobs:
   check:
     runs-on: windows-latest
@@ -49,7 +55,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force target/snapshots | Out-Null
-          $scenes = @("pluck", "queue", "history", "saved", "search", "settings", "terms", "night-owl")
+          $scenes = @("pluck", "queue", "history", "saved", "saved-failure", "search", "settings", "terms", "night-owl")
           foreach ($scene in $scenes) {
             cargo run --quiet -- --snap "target/snapshots/$scene.png" --tree "target/snapshots/$scene.json" --scene $scene
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
