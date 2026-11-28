@@ -673,7 +673,11 @@ pub fn load_saved(s: &mut AppState) {
     let sites: Option<Vec<String>> = if s.saved_sites.is_empty() {
         None
     } else {
-        Some(vec![s.saved_sites[s.saved_site_index].clone()])
+        // The connected-site list can shrink between refreshes when a cookie expires.
+        // An unchecked index here used to panic on the UI thread and exit the process.
+        s.saved_sites
+            .get(s.saved_site_index)
+            .map(|site| vec![site.clone()])
     };
     let list = s.youtube_lists.get(s.youtube_list_index).map(|x| x.0.clone());
     compat::async_runtime::spawn(async move {
@@ -842,6 +846,19 @@ pub fn apply_event(s: &mut AppState, event: UiEvent) {
         "ui://saved" => {
             s.saved = p.get("items").and_then(from_value).unwrap_or_default();
             s.saved_sites = p.get("connectedSites").and_then(from_value).unwrap_or_default();
+            // A smaller list must not leave a dangling picker selection behind.
+            if s.saved_sites.is_empty() {
+                s.saved_site_index = 0;
+            } else if s.saved_site_index >= s.saved_sites.len() {
+                s.saved_site_index = s.saved_sites.len() - 1;
+            }
+            // The old JS showed per-site fetch failures; dropping them here made an X
+            // login expiry look like an empty Saved screen (or an unexplained crash).
+            if let Some(failures) = p.get("failures").and_then(|v| v.as_object()) {
+                if let Some((site, message)) = failures.iter().next() {
+                    s.toast(format!("{site}: {}", message.as_str().unwrap_or("Could not load")));
+                }
+            }
         }
         "ui://lists" => {
             #[derive(Deserialize)]

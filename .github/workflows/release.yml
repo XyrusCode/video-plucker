@@ -59,6 +59,9 @@ jobs:
           - os: ubuntu-24.04
             asset: video-plucker_${VERSION}_amd64.deb
     runs-on: ${{ matrix.os }}
+    env:
+      # Baked into the binary at compile time by option_env!("SENTRY_DSN").
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -210,6 +213,13 @@ jobs:
           EOF
           chmod 755 "$root/DEBIAN/postinst"
           dpkg-deb --build "$root" "video-plucker_${version}_amd64.deb"
+          # Guard the Ubuntu launcher regression: v5 shipped an entry whose ID contained a
+          # space, and v6.0.0/6.0.1 shipped no icons at all. Fail the release if either returns.
+          dpkg-deb -c "video-plucker_${version}_amd64.deb" > "$RUNNER_TEMP/deb-contents.txt"
+          grep -q '/usr/share/applications/video-plucker.desktop' "$RUNNER_TEMP/deb-contents.txt"
+          grep -q '/usr/share/icons/hicolor/128x128/apps/yt-plucker.png' "$RUNNER_TEMP/deb-contents.txt"
+          dpkg-deb --ctrl-tarfile "video-plucker_${version}_amd64.deb" | tar -xO ./postinst |
+            grep -q 'update-desktop-database'
 
       - name: Upload installer
         uses: actions/upload-artifact@v4

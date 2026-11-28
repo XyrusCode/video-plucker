@@ -11,6 +11,8 @@ on:
 jobs:
   check:
     runs-on: windows-latest
+    env:
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +32,8 @@ jobs:
 
   rune-ui:
     runs-on: windows-latest
+    env:
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
     steps:
       - uses: actions/checkout@v4
 
