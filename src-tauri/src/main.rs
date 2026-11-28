@@ -17,10 +17,10 @@ fn init_sentry() -> Option<sentry::ClientInitGuard> {
     if dsn.is_empty() {
         return None;
     }
-    let dsn = dsn.parse().ok()?;
     // ClientOptions is non-exhaustive: build it through the builder, never a struct literal.
+    // The builder parses the DSN itself, so pass the string as-is.
     let options = sentry::ClientOptions::new()
-        .dsn(dsn)
+        .dsn(dsn.as_str())
         .release(env!("CARGO_PKG_VERSION").to_owned())
         .environment(
             (if cfg!(debug_assertions) { "debug" } else { "release" }).to_owned(),
