@@ -1779,7 +1779,7 @@ pub fn spec() -> AppSpec<AppState> {
             ("saved-failure", |s| {
                 seen_terms(s);
                 s.screen = Screen::Saved;
-                s.toast("Twitter: Could not load saved videos".into());
+                s.toast("Twitter: Could not load saved videos".to_string());
             }),
             ("search", |s| { seen_terms(s); s.screen = Screen::Search; }),
             ("settings", |s| { seen_terms(s); s.screen = Screen::Settings; }),
