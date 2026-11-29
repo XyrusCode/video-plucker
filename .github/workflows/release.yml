@@ -206,12 +206,14 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           deb=$(find src-tauri/target/release/bundle/deb -name '*.deb' | head -1)
           test -n "$deb"
-          dpkg-deb -c "$deb" | grep -q '/usr/share/applications/video-plucker.desktop'
-          dpkg-deb -c "$deb" | grep -q '/usr/share/icons/hicolor/128x128/apps/yt-plucker.png'
-          dpkg-deb --ctrl-tarfile "$deb" | tar -xO ./postinst | grep -q 'update-desktop-database'
+          dpkg-deb -c "$deb" > "$RUNNER_TEMP/deb-contents.txt"
+          grep -q '/usr/share/applications/video-plucker.desktop' "$RUNNER_TEMP/deb-contents.txt"
+          grep -q '/usr/share/icons/hicolor/128x128/apps/yt-plucker.png' "$RUNNER_TEMP/deb-contents.txt"
+          dpkg-deb --ctrl-tarfile "$deb" | tar -xO ./postinst > "$RUNNER_TEMP/postinst"
+          grep -q 'update-desktop-database' "$RUNNER_TEMP/postinst"
 
   mirror:
     needs: [release, check]
