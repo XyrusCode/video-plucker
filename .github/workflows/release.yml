@@ -212,7 +212,7 @@ jobs:
           dpkg-deb -c "$deb" > "$RUNNER_TEMP/deb-contents.txt"
           grep -q '/usr/share/applications/video-plucker.desktop' "$RUNNER_TEMP/deb-contents.txt"
           grep -q '/usr/share/icons/hicolor/128x128/apps/yt-plucker.png' "$RUNNER_TEMP/deb-contents.txt"
-          dpkg-deb --ctrl-tarfile "$deb" | tar -xO ./postinst > "$RUNNER_TEMP/postinst"
+          dpkg-deb --ctrl-tarfile "$deb" | tar -xO postinst > "$RUNNER_TEMP/postinst"
           grep -q 'update-desktop-database' "$RUNNER_TEMP/postinst"
 
   mirror:
