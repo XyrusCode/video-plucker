@@ -1,6 +1,6 @@
 [package]
 name = "video-plucker"
-version = "5.1.0"
+version = "5.1.1"
 description = "Video Plucker — download videos from YouTube, X, TikTok, and streaming sites"
 authors = ["Prince Shammah"]
 edition = "2021"
