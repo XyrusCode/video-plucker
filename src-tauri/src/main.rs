@@ -28,7 +28,7 @@ fn init_sentry() -> Option<sentry::ClientInitGuard> {
     let dsn = option_env!("SENTRY_DSN")
         .map(str::to_owned)
         .or_else(|| std::env::var("VP_SENTRY_DSN").ok())?;
-    if dsn.is_empty() {
+    if !valid_dsn(&dsn) {
         return None;
     }
     let options = sentry::ClientOptions::new()
@@ -39,4 +39,40 @@ fn init_sentry() -> Option<sentry::ClientInitGuard> {
     let guard = sentry::init(options);
     sentry::configure_scope(|scope| scope.set_tag("app_variant", "tauri"));
     Some(guard)
+}
+
+/// `ClientOptions::dsn()` panics on malformed input. Validate first so a bad
+/// build-time DSN disables telemetry instead of taking down the whole app.
+fn valid_dsn(dsn: &str) -> bool {
+    if dsn.is_empty() {
+        return false;
+    }
+    match dsn.parse::<sentry::types::Dsn>() {
+        Ok(_) => true,
+        Err(err) => {
+            eprintln!("Sentry disabled: invalid DSN ({err})");
+            false
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::valid_dsn;
+
+    #[test]
+    fn malformed_dsn_is_rejected_without_panicking() {
+        for bad in [
+            "not a url",
+            "https://example.com/1", // no public key
+            "ftp://key@example.com/1", // wrong scheme
+        ] {
+            assert!(!valid_dsn(bad), "expected {bad:?} to be rejected");
+        }
+    }
+
+    #[test]
+    fn well_formed_dsn_is_accepted() {
+        assert!(valid_dsn("https://public@example.com/1"));
+    }
 }

@@ -4,6 +4,13 @@ All notable changes to Video Plucker (Desktop) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.1] - 2026-11-29
+
+### Fixed
+- Sentry no longer crashes the app at startup when the baked-in DSN is malformed. The
+  DSN is validated before it reaches the SDK, so a bad value disables crash reporting
+  instead of panicking on launch.
+
 ## [5.1.0] - <PII type="DATE" id="110"/>
 
 The native Rune rewrite has moved to [XyrusCode/yt-plucker-rune](https://github.com/XyrusCode/yt-plucker-rune)
