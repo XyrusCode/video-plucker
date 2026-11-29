@@ -4,70 +4,24 @@ All notable changes to Video Plucker (Desktop) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [6.1.0] - <PII type="DATE" id="107"/>
+## [5.1.0] - <PII type="DATE" id="110"/>
+
+The native Rune rewrite has moved to [XyrusCode/yt-plucker-rune](https://github.com/XyrusCode/yt-plucker-rune)
+as an unstable `1.x` experiment. This repository is the stable Tauri app again and
+continues the `5.x` line.
 
 ### Added
-- Native crash reporting via the Sentry Rust SDK. The DSN is compiled in from the
-  repository's `SENTRY_DSN` secret (or supplied at runtime with `VP_SENTRY_DSN`); panics
-  and explicit errors are captured, with release and environment tags. No cookies or
-  video URLs are attached.
+- Native crash reporting via the Sentry Rust SDK, using the repository's `SENTRY_DSN`
+  secret or `VP_SENTRY_DSN` at runtime. No cookies or video URLs are attached.
+- A guarded `en_NG` → `C.UTF-8` locale fallback so Ubuntu does not print an xkbcommon
+  Compose error on launch.
 
 ### Fixed
-- A Saved-site filter that became invalid after cookies expired could index past the end
-  of the connected-site list and crash the UI thread. The index is now bounds-checked and
-  clamped when the list changes.
-- Per-site Saved fetch failures are shown again instead of silently looking like an empty
-  screen — this is what made a failed Twitter/X refresh look like a crash.
-- The Linux desktop entry now declares `StartupWMClass=yt-plucker` so dock pins group with
-  the running window. CI asserts the `.deb` contains a valid entry ID, the app icons and
-  the cache-refresh `postinst`, preventing a repeat of the v5/v6.0 launcher regression.
-
-### Note
-- The `xkbcommon … en_NG` Compose message is a benign locale warning from winit (it only
-  affects dead-key input), and the Mesa Bay Trail Vulkan warning comes from the Intel
-  driver; neither is a crash. Rune's default adapter selection is unchanged in this release.
-
-## [6.0.2] - 2026-11-24
-
-### Fixed
-- Upgrades now migrate the 5.x webview localStorage: the old night-owl theme
-  becomes dark and previously accepted terms are honoured, without a first-run
-  prompt or a theme reset.
-- Linux `.deb` packages now ship the app icon at 32, 128, 256 and 256@2 sizes,
-  refresh the desktop/icon caches, and restore the 5.x launcher ID
-  (`video-plucker.desktop`) so pinned dock items keep their icon. The old
-  `yt-plucker.desktop` remains as a hidden scheme-handler alias.
-- The Windows NSIS installer and uninstaller use the app icon.
-
-## [6.0.1] - 2026-11-24
-
-### Fixed
-- Upgrades from 5.x now keep their settings: the Rune app reads the flat
-  Tauri store format again and no longer resets config when new keys are absent.
-- Saved plucks and the queue stored as keyed objects by 5.x are restored.
-- The History screen loads `history.json` on launch instead of showing an empty
-  list until the next download finishes.
-
-## [6.0.0] - 2026-11-24
-
-### Changed
-- **The desktop UI is now native.** Tauri and the HTML/CSS/JS frontend are
-  replaced by Rune, a GPU-rendered Rust UI framework. The app no longer ships a
-  webview, a JavaScript runtime or any npm dependency.
-- **All six screens survive the move:** Pluck, Queue, Saved, History, Search
-  and Settings, along with the tray, first-run terms, update banner and the Zorin
-  visual language from 4.18.0.
-- **Packaging is framework-independent.** Windows NSIS, macOS DMG and Linux DEB
-  installers bundle yt-dlp, ffmpeg and the cookie-unlock plugin, and register
-  the `yt-plucker://` scheme themselves. The in-app updater verifies a SHA-256
-  checksum from `latest.json` and launches the platform installer.
-- The download engine, extractors, ledger, history, version-3 backups and the
-  `yt-plucker://` protocol are unchanged, so the browser extension and the
-  Kotlin Android app keep working.
-
-### Verified
-- `cargo check`, the Rust unit tests and headless Rune snapshots for every
-  screen run on every pull request in CI.
+- The Linux launcher is generated with a valid `video-plucker.desktop` ID and correct
+  icon, categories and `StartupWMClass`, with caches refreshed on install. CI now
+  asserts the `.deb` contains the launcher and icons.
+- The browser-extension pairing system (extension repository, protocol spec, deep-link
+  plugin and all scheme handling) has been removed as redundant.
 
 ## [4.18.0] - 2026-11-23
 
