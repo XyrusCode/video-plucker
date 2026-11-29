@@ -20,7 +20,7 @@ permissions:
 env:
   CARGO_INCREMENTAL: "0"
   # Baked into the binary by option_env!("SENTRY_DSN") in src-tauri/src/main.rs.
-  SENTRY_DSN: <PII type="CONFIG_SECRET" id="171"/>
+  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
 jobs:
   check:

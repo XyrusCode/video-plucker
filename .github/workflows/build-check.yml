@@ -10,7 +10,7 @@ on:
 
 env:
   CARGO_INCREMENTAL: "0"
-  SENTRY_DSN: <PII type="CONFIG_SECRET" id="172"/>
+  SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
 jobs:
   check:
