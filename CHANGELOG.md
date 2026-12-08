@@ -4,6 +4,22 @@ All notable changes to Video Plucker (Desktop) are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0] - 2026-12-08
+
+### Added
+- A **Batch** switch on the Pluck field. Batch keeps the multi-line input; Single is a
+  one-link manual input where Enter analyses.
+- The link field now empties only once every link in a batch has been plucked, instead of
+  staying filled after the work was handed off.
+
+### Fixed
+- **VK Saved** reads Watch Later instead of the older favourites route, so videos saved to
+  Watch Later show up.
+- **VK follower-only videos.** Downloads now ask VK Video's own API for the video with the
+  session's web token, so videos that play in a browser no longer fail with "Video only
+  available to followers". The bundled yt-dlp plugin falls back to the stock extractor when
+  the API cannot answer.
+
 ## [5.1.2] - 2026-11-29
 
 ### Fixed

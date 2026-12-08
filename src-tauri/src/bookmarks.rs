@@ -95,7 +95,7 @@ impl Site {
                 "/api/favorite/item_list",
             ],
             Site::Twitter => &["/i/api/graphql/"],
-            Site::Vk => &["/fave"],
+            Site::Vk => &["/fave", "/watch-later"],
         }
     }
 
@@ -741,8 +741,12 @@ async fn tiktok_item_list(
 // VK
 // -----------------------------------------------------------------------------------
 
-/// VK's mobile favourites page has no JSON endpoint, so the video cards are
+/// VK's mobile watch-later page has no JSON endpoint, so the video cards are
 /// lifted out of the HTML.
+///
+/// Watch Later is what VK's own frontend calls the video bookmark list (the
+/// underlying API name is still `fave`); `/fave?section=video` is the older
+/// favourites route and no longer carries everything saved to Watch Later.
 async fn fetch_vk(cookies: &Cookies) -> Result<(Vec<SavedItem>, bool), String> {
     if cookies
         .get("remixsid")
@@ -752,7 +756,7 @@ async fn fetch_vk(cookies: &Cookies) -> Result<(Vec<SavedItem>, bool), String> {
         return Err(not_signed_in(Site::Vk));
     }
     let response = client()
-        .get("https://m.vk.com/fave?section=video")
+        .get("https://m.vk.com/watch-later")
         .headers(headers(&[
             ("user-agent", MOBILE_USER_AGENT),
             ("cookie", cookie_header(cookies).as_str()),
@@ -988,7 +992,7 @@ fn parse_tiktok_item_list(body: &str) -> Vec<SavedItem> {
     items
 }
 
-/// VK's mobile favourites page has no JSON endpoint, so the video cards are
+/// VK's mobile watch-later page has no JSON endpoint, so the video cards are
 /// lifted out of the HTML.
 fn parse_vk_fave_html(html: &str) -> Vec<SavedItem> {
     let document = Html::parse_document(html);
