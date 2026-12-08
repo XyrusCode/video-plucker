@@ -24,6 +24,7 @@ const { downloadDir } = window.__TAURI__.path;
 const urlInput = document.getElementById("url-input");
 const playlistToggle = document.getElementById("playlist-toggle");
 const playlistCheck = document.getElementById("playlist-check");
+const batchCheck = document.getElementById("batch-check");
 const analyzeBtn = document.getElementById("analyze-btn");
 const analyzeError = document.getElementById("analyze-error");
 const duplicateBanner = document.getElementById("duplicate-banner");
@@ -484,10 +485,35 @@ function isPlaylistUrl(url) {
  * The links in the field, one per line.
  *
  * A pasted line often holds several links, and a URL never contains a
- * space, so whitespace is the separator.
+ * space, so whitespace is the separator. With the batch toggle off the field
+ * is a manual single input, so only the first link counts.
  */
 function inputUrls() {
-  return urlInput.value.split(/\s+/).map((u) => u.trim()).filter(Boolean);
+  const urls = urlInput.value.split(/\s+/).map((u) => u.trim()).filter(Boolean);
+  return batchMode() ? urls : urls.slice(0, 1);
+}
+
+const BATCH_MODE_KEY = "vp.batchMode";
+
+/** Whether the field accepts a multi-line batch instead of one manual link. */
+function batchMode() {
+  return batchCheck.checked;
+}
+
+/** Restore the remembered mode and react to the toggle. */
+function initBatchMode() {
+  let on = true;
+  try {
+    on = localStorage.getItem(BATCH_MODE_KEY) !== "false";
+  } catch {}
+  batchCheck.checked = on;
+  batchCheck.addEventListener("change", () => {
+    try {
+      localStorage.setItem(BATCH_MODE_KEY, String(batchCheck.checked));
+    } catch {}
+    updateInputMode();
+  });
+  updateInputMode();
 }
 
 urlInput.addEventListener("input", () => {
@@ -503,6 +529,11 @@ urlInput.addEventListener("input", () => {
  * Pluck button has nothing to pluck and is not shown.
  */
 function updateInputMode() {
+  const batch = batchMode();
+  urlInput.rows = batch ? 3 : 1;
+  urlInput.placeholder = batch
+    ? "Paste a YouTube or X (Twitter) video or playlist URL. One URL per line: several links are analysed together."
+    : "Paste a YouTube or X (Twitter) video or playlist URL.";
   pluckBtn.classList.toggle("hidden", inputUrls().length > 1);
   playlistToggle.classList.toggle("hidden", !isPlaylistUrl(urlInput.value));
 }
@@ -779,6 +810,9 @@ async function pluckTile(tile) {
   }
   await startPluck(tile.url, tile.meta, { skipDuplicateCheck: true });
   removeTile(tile);
+  // The field held the links of this batch, so it empties only once the last
+  // one has been plucked - not while work is still pending.
+  if (!batchTiles.length) clearInput();
 }
 
 /**
@@ -811,12 +845,16 @@ pluckAllBtn.addEventListener("click", async () => {
     await startPluck(tile.url, tile.meta, { skipDuplicateCheck: true });
     removeTile(tile);
   }
+  if (!batchTiles.length) clearInput();
 });
 
 analyzeBtn.addEventListener("click", analyze);
+initBatchMode();
 urlInput.addEventListener("keydown", (e) => {
-  // The field holds several links, so Enter is a newline. Ctrl+Enter analyses.
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+  if (e.key !== "Enter") return;
+  // In batch mode Enter is a newline and Ctrl+Enter analyses. In single mode
+  // there is nothing to put on a second line, so plain Enter analyses.
+  if (!batchMode() || e.ctrlKey || e.metaKey) {
     e.preventDefault();
     analyze();
   }
